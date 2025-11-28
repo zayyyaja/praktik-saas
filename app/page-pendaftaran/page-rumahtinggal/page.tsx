@@ -137,10 +137,10 @@ export default function PageFormRumah() {
       text: "Form Data Rumah kamu berhasil disimpan.",
       confirmButtonText: "Lanjutkan",
       confirmButtonColor: "#1E3A8A",
-    }).then(() => router.push("/page-form/page-kesehatan"));
+    }).then(() => router.push("/page-pendaftaran/page-kesehatan"));
   };
 
-  const handleBack = () => router.push("/page-form/page-orangtua");
+  const handleBack = () => router.push("/page-pendaftaran/page-orangtua");
 
   // Komponen select dengan ikon
   const SelectWithIcon = ({
@@ -189,7 +189,7 @@ export default function PageFormRumah() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#1E3A8A]/70 via-[#1E3A8A]/10 to-white"></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
           <h1 className="text-[#EAF0FF] text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
-            Formulir Pendaftaran Calon Mudrid
+            Formulir Pendaftaran Calon Murid
           </h1>
           <p className="mt-3 text-[#949494] text-base sm:text-lg md:text-xl font-medium opacity-95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)]">
             Data Rumah
@@ -198,14 +198,14 @@ export default function PageFormRumah() {
       </header>
 
       {/* 🏠 FORM BAGIAN UTAMA */}
-      <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-xl p-4 sm:p-6 md:p-10 shadow-sm animate__animated animate__fadeIn mt-6">
+      <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-2xl p-4 sm:p-6 md:p-10 shadow-md animate__animated animate__fadeIn animate__slow">
         <div className="mb-8 text-center">
           <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A] mb-4">
-            Formulir Pendaftaran Calon Mudrid
+            Formulir Pendaftaran Calon Murid
           </h1>
 
           <div className="flex justify-center items-center flex-wrap gap-4">
-            {[2, 3, 4].map((num, i) => (
+            {[4, 5, 6].map((num, i) => (
               <React.Fragment key={num}>
                 <div className="flex flex-col items-center">
                   <div
@@ -222,10 +222,10 @@ export default function PageFormRumah() {
                       num === 4 ? "text-[#1E3A8A]" : "text-gray-500"
                     }`}
                   >
-                    {num === 2
-                      ? "Data Prestasi"
-                      : num === 3
-                      ? "Data Orang Tua / Wali"
+                    {num === 5
+                      ? "Data Kesehatan"
+                      : num === 6
+                      ? "Upload Berkas"
                       : "Data Rumah"}
                   </p>
                 </div>

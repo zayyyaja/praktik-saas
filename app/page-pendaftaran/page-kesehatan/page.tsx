@@ -159,14 +159,14 @@ const PageFormKesehatan: React.FC = () => {
       confirmButtonColor: "#1E3A8A",
       showClass: { popup: "animate__animated animate__fadeInDown" },
       hideClass: { popup: "animate__animated animate__fadeOutUp" },
-    }).then(() => router.push("/page-form/page-uploadberkas"));
+    }).then(() => router.push("/page-pendaftaran/page-uploadberkas"));
   };
 
-  const handleBack = () => router.push("/page-form/page-rumahtinggal");
+  const handleBack = () => router.push("/page-pendaftaran/page-rumahtinggal");
 
   return (
     <>
-       {/* HEADER */}
+      {/* HEADER */}
       <header className="relative h-64 md:h-72 overflow-hidden">
         <img
           src="/bck.png"
@@ -193,28 +193,26 @@ const PageFormKesehatan: React.FC = () => {
           </h1>
 
           <div className="flex justify-center items-center flex-wrap gap-4">
-            {[3, 4, 5].map((num, i) => (
+            {[4, 5, 6].map((num, i) => (
               <React.Fragment key={num}>
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full font-semibold text-sm sm:text-base ${
-                      num === 5
+                    className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full font-semibold text-sm sm:text-base ${num === 5
                         ? "bg-[#1E3A8A] text-white"
                         : "bg-gray-300 text-gray-600"
-                    }`}
+                      }`}
                   >
                     {num}
                   </div>
                   <p
-                    className={`mt-1 text-xs sm:text-sm ${
-                      num === 5 ? "text-[#1E3A8A]" : "text-gray-500"
-                    }`}
+                    className={`mt-1 text-xs sm:text-sm ${num === 5 ? "text-[#1E3A8A]" : "text-gray-500"
+                      }`}
                   >
-                    {num === 3
-                      ? "Data Orangtua / Wali"
-                      : num === 4
-                      ? "Data Rumah"
-                      : "Data kesehatan"}
+                    {num === 5
+                      ? "Data Kesehatan"
+                      : num === 6
+                        ? "Upload Berkas"
+                        : "Data Rumah"}
                   </p>
                 </div>
                 {i < 2 && (
@@ -228,7 +226,7 @@ const PageFormKesehatan: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-8">
           <section className="bg-white rounded-xl shadow-sm border overflow-hidden">
             <h2 className="bg-[#1E3A8A] text-white text-base sm:text-lg font-semibold px-6 py-3">
-              Riwayat Kesehatan Calon Peserta Didik
+              Riwayat Kesehatan Calon Murid
             </h2>
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Tinggi & Berat */}
@@ -360,6 +358,7 @@ const PageFormKesehatan: React.FC = () => {
                 options={[
                   { value: "ya", label: "Aktif" },
                   { value: "tidak", label: "Pasif" },
+                  { value: "bukan", label: "Tidak sama sekali" },
                 ]}
               />
             </div>

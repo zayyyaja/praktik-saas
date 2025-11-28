@@ -16,7 +16,7 @@ const PageFormAturan: React.FC = () => {
   };
 
   const handleBack = () => {
-    router.push("/page-form/page-uploadberkas");
+    router.push("/page-pendaftaran/page-uploadberkas");
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -71,7 +71,7 @@ const PageFormAturan: React.FC = () => {
       confirmButtonColor: "#1E3A8A",
       showClass: { popup: "animate__animated animate__fadeInDown" },
       hideClass: { popup: "animate__animated animate__fadeOutUp" },
-    }).then(() => router.push("/page-form/page-terimakasih"));
+    }).then(() => router.push("/page-pendaftaran/page-terimakasih"));
   };
 
   const handleAnswerChange = (index: number, value: string) => {
@@ -81,20 +81,46 @@ const PageFormAturan: React.FC = () => {
   };
 
   // 🟦 Pernyataan udah disamain persis seperti versi "Section Aturan Sekolah"
+  // 🟦 Pernyataan pakai JSX agar <b> bisa bekerja di React
   const pernyataanList = [
-    `Saya dengan sungguh-sungguh menyatakan bahwa:
-1. Seluruh data dan dokumen yang saya lampirkan dalam berkas pendaftaran PPDB SMK TI BAZMA TA 2025-2026 adalah benar;
-2. Saya mendukung anak/tanggungan saya untuk mengikuti seluruh rangkaian seleksi PPDB SMK TI BAZMA yang telah ditetapkan;
-3. Jika anak/tanggungan saya diterima, saya memberi izin untuk tinggal di asrama selama masa pendidikan.
-(pilihan Ya, atau Tidak)`,
-    `Saya dengan sungguh-sungguh menyatakan bahwa:
-1. Saya bersedia mematuhi seluruh aturan, tata tertib, dan kebijakan yang berlaku di SMK TI BAZMA;
-2. Saya memahami bahwa pelanggaran terhadap aturan dapat mengakibatkan sanksi sesuai ketentuan sekolah.
-(pilihan Ya, atau Tidak)`,
-    `Saya dengan sungguh-sungguh menyatakan bahwa:
-1. Semua informasi yang saya berikan adalah benar;
-2. Apabila dibutuhkan, saya bersedia memberikan dokumen tambahan untuk melengkapi data pendaftaran.
-(pilihan Ya, atau Tidak)`,
+    <>
+      Saya dengan sungguh-sungguh menyatakan bahwa:
+      <br />
+      1. Seluruh data dan dokumen yang saya lampirkan dalam berkas pendaftaran{" "}
+      <b>SPMB SMK TI BAZMA TA 2025-2026</b> adalah benar;
+      <br />
+      2. Saya mendukung anak/tanggungan saya untuk mengikuti seluruh rangkaian
+      seleksi <b>SPMB SMK TI BAZMA</b> yang telah ditetapkan;
+      <br />
+      3. Jika anak/tanggungan saya diterima, saya memberi izin untuk tinggal di
+      asrama selama masa pendidikan.
+      <br />
+      <b>(pilihan Ya, atau Tidak)</b>
+    </>,
+    <>
+      Saya dengan sungguh-sungguh menyatakan bahwa:
+      <br />
+      1. Saya bersedia mematuhi seluruh aturan, tata tertib, dan kebijakan yang
+      berlaku di <b>SMK TI BAZMA</b>;
+      <br />
+      2. Saya memahami bahwa pelanggaran terhadap aturan dapat mengakibatkan
+      sanksi sesuai ketentuan sekolah.
+      <br />
+      <b>(pilihan Ya, atau Tidak)</b>
+    </>,
+    <>
+      Saya dengan sungguh-sungguh menyatakan bahwa:
+      <br />
+      1. Seluruh informasi yang saya berikan adalah benar. <b>Apabila di kemudian
+      hari ditemukan ketidaksesuaian atau kesalahan data, saya bersedia menerima
+      segala konsekuensi dan bertanggung jawab sepenuhnya atas informasi yang
+      saya berikan.</b>
+      <br />
+      2. Apabila diperlukan, saya bersedia menyediakan dokumen tambahan untuk
+      melengkapi data pendaftaran
+      <br />
+      <b>(pilihan Ya, atau Tidak)</b>
+    </>,
   ];
 
   return (
@@ -118,7 +144,7 @@ const PageFormAturan: React.FC = () => {
       </header>
 
       {/* 🔷 FORM CONTAINER */}
-      <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-xl p-6 sm:p-10 shadow-sm animate__animated animate__fadeInUp animate__slow mt-6">
+      <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-2xl p-4 sm:p-6 md:p-10 shadow-md animate__animated animate__fadeIn animate__slow">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A] mb-4">
@@ -127,28 +153,6 @@ const PageFormAturan: React.FC = () => {
 
           {/* Stepper */}
           <div className="flex justify-center items-center flex-wrap gap-4">
-            <div className="flex flex-col items-center">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-gray-300 text-gray-600 font-semibold text-sm sm:text-base">
-                5
-              </div>
-              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 text-center">
-                Data Kesehatan
-              </p>
-            </div>
-
-            <div className="hidden sm:flex flex-1 h-[2px] bg-gray-300 max-w-[60px]" />
-
-            <div className="flex flex-col items-center">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-gray-300 text-gray-600 font-semibold text-sm sm:text-base">
-                6
-              </div>
-              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 text-center">
-                Upload Berkas
-              </p>
-            </div>
-
-            <div className="hidden sm:flex flex-1 h-[2px] bg-gray-300 max-w-[60px]" />
-
             <div className="flex flex-col items-center">
               <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-[#1E3A8A] text-white font-semibold text-sm sm:text-base">
                 7
@@ -162,16 +166,25 @@ const PageFormAturan: React.FC = () => {
 
         {/* 🟩 Judul Tengah */}
         <div className="bg-[#1E3A8A] text-white rounded-t-lg text-center py-3 mb-0 font-semibold text-lg sm:text-xl">
-          Section Aturan Sekolah
+          Pernyataan Kepatuhan Terhadap Aturan Sekolah
         </div>
 
         {/* 🧾 Catatan */}
         <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-b-lg p-4 mb-6 text-sm sm:text-base leading-relaxed">
           <p className="font-semibold mb-2">Catatan:</p>
           <p>
-            Bagian ini <span className="font-semibold">diisi oleh Orang Tua atau Wali Siswa</span>.  
-            Harap membaca setiap pernyataan dengan seksama dan memilih “Ya” apabila setuju dengan isi pernyataan.  
-            Dengan menyetujui semua pernyataan, Orang Tua/Wali dianggap memahami dan mendukung seluruh kebijakan serta aturan sekolah SMK TI BAZMA.
+            Bagian ini{" "}
+            <span className="font-semibold">
+              diisi oleh Orang Tua / Wali Murid
+            </span>
+            . Harap membaca setiap pernyataan dengan seksama dan memilih
+            <span className="font-semibold"> “Ya” </span> apabila setuju, atau
+            <span className="font-semibold"> “Tidak” </span> apabila tidak
+            setuju. Dengan memilih <span className="font-semibold">“Ya”</span>,{" "}
+            <span className="font-semibold">Orang Tua/Wali Murid</span> dianggap{" "}
+            <span className="font-semibold">memahami dan mendukung</span>{" "}
+            seluruh kebijakan serta peraturan{" "}
+            <span className="font-semibold">SMK TI BAZMA</span>.
           </p>
         </div>
 

@@ -32,7 +32,6 @@ interface OrangTuaForm {
   waliSumber: string;
   walipenghasilan: string;
 
-
   // 🔹 Info tambahan
   infoPPDB: string;
   saudaraBeasiswa: string;
@@ -65,7 +64,6 @@ export default function PageFormOrangTua() {
     waliAlamat: "",
     waliSumber: "",
     walipenghasilan: "",
-
 
     infoPPDB: "",
     saudaraBeasiswa: "",
@@ -141,17 +139,11 @@ export default function PageFormOrangTua() {
       waliSumber: "Sumber Penghasilan Wali",
       walipenghasilan: "Penghasilan Wali",
 
-      
-
       infoPPDB: "Mengetahui Informasi PPDB dari",
       saudaraBeasiswa: "Memiliki Saudara Penerima Beasiswa",
     };
 
-    const wajibDiisi: (keyof OrangTuaForm)[] = [
-
-      "infoPPDB",
-      "saudaraBeasiswa",
-    ];
+    const wajibDiisi: (keyof OrangTuaForm)[] = ["infoPPDB", "saudaraBeasiswa"];
 
     wajibDiisi.forEach((key) => {
       if (!formData[key] || formData[key].trim() === "")
@@ -182,10 +174,10 @@ export default function PageFormOrangTua() {
       text: "Form Data Orang Tua/Wali berhasil disimpan.",
       confirmButtonText: "Lanjutkan",
       confirmButtonColor: "#1E3A8A",
-    }).then(() => router.push("/page-form/page-rumahtinggal"));
+    }).then(() => router.push("/page-pendaftaran/page-rumahtinggal"));
   };
 
-  const handleBack = () => router.push("/page-form/page-prestasi");
+  const handleBack = () => router.push("/page-pendaftaran/page-prestasi");
 
   const SelectWithIcon = ({
     name,
@@ -233,7 +225,7 @@ export default function PageFormOrangTua() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#1E3A8A]/70 via-[#1E3A8A]/10 to-white"></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
           <h1 className="text-[#EAF0FF] text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
-            Formulir Pendaftaran Calon Siswa
+            Formulir Pendaftaran Calon Murid
           </h1>
           <p className="mt-3 text-[#949494] text-base sm:text-lg md:text-xl font-medium opacity-95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)]">
             Data Orang Tua/Wali
@@ -241,55 +233,58 @@ export default function PageFormOrangTua() {
         </div>
       </header>
 
-      {/* Progress */}
-      <div className="mb-8 text-center">
-        <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A] mb-4">
-          Formulir Pendaftaran Calon Siswa
-        </h1>
-      </div>
-
-      <div className="flex justify-center items-center flex-wrap gap-4">
-        {["1", "2", "3"].map((step, i) => (
-          <React.Fragment key={step}>
-            <div className="flex flex-col items-center">
-              <div
-                className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full font-semibold ${
-                  step === "3"
-                    ? "bg-[#1E3A8A] text-white"
-                    : "bg-gray-300 text-gray-600"
-                }`}
-              >
-                {step}
-              </div>
-              <p
-                className={`mt-1 text-xs sm:text-sm ${
-                  step === "3" ? "text-[#1E3A8A]" : "text-gray-500"
-                }`}
-              >
-                {step === "1"
-                  ? "Data Pribadi"
-                  : step === "2"
-                  ? "Data Prestasi"
-                  : "Data Orang Tua / Wali"}
-              </p>
-            </div>
-            {i < 2 && (
-              <div className="hidden sm:flex flex-1 h-[2px] bg-gray-300 max-w-[60px]" />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-
       {/* Form */}
-      <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-xl p-4 sm:p-6 md:p-10 shadow-md animate__animated animate__fadeIn ">
+      <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-2xl p-4 sm:p-6 md:p-10 shadow-md animate__animated animate__fadeIn animate__slow">
+        {/* Stepper */}
+        <div className="mb-8 text-center">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A] mb-4">
+            Formulir Pendaftaran Calon Murid
+          </h1>
+          <div className="flex justify-center items-center flex-wrap gap-4">
+            {["1", "2", "3"].map((step, i) => (
+              <React.Fragment key={step}>
+                <div className="flex flex-col items-center">
+                  <div
+                    className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full font-semibold ${
+                      step === "3"
+                        ? "bg-[#1E3A8A] text-white"
+                        : "bg-gray-300 text-gray-600"
+                    }`}
+                  >
+                    {step}
+                  </div>
+                  <p
+                    className={`mt-1 text-xs sm:text-sm ${
+                      step === "3" ? "text-[#1E3A8A]" : "text-gray-500"
+                    }`}
+                  >
+                    {step === "1"
+                      ? "Data Pribadi"
+                      : step === "2"
+                      ? "Data Prestasi"
+                      : "Data Orang Tua / Wali"}
+                  </p>
+                </div>
+                {i < 2 && (
+                  <div className="hidden sm:flex flex-1 h-[2px] bg-gray-300 max-w-[60px]" />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-10 text-gray-800">
           {/* Bagian Orang Tua */}
           <section className="bg-white rounded-xl shadow-sm border overflow-hidden">
             <h2 className="bg-[#1E3A8A] text-white text-base sm:text-lg font-semibold px-6 py-3">
               Orang Tua Kandung
             </h2>
+
             <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <h3 className="col-span-2 font-semibold text-[#1E3A8A]">Ayah</h3>
+              {/* AYAH */}
+              <h3 className="col-span-1 md:col-span-2 font-semibold text-[#1E3A8A]">
+                Ayah
+              </h3>
+
               <input
                 name="ayahNama"
                 placeholder="Nama Ayah"
@@ -297,6 +292,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ayahAlamat"
                 placeholder="Alamat Ayah"
@@ -304,6 +300,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ayahTelepon"
                 placeholder="Nomor Telepon"
@@ -311,6 +308,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ayahPekerjaan"
                 placeholder="Pekerjaan Ayah"
@@ -318,6 +316,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ayahTanggungan"
                 placeholder="Jumlah Tanggungan"
@@ -325,6 +324,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ayahpenghasilan"
                 placeholder="Penghasilan Ayah"
@@ -333,9 +333,11 @@ export default function PageFormOrangTua() {
                 className={inputClass}
               />
 
-              <h3 className="col-span-2 font-semibold text-[#1E3A8A] mt-4">
+              {/* IBU */}
+              <h3 className="col-span-1 md:col-span-2 font-semibold text-[#1E3A8A] mt-4">
                 Ibu
               </h3>
+
               <input
                 name="ibuNama"
                 placeholder="Nama Ibu"
@@ -343,6 +345,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ibuAlamat"
                 placeholder="Alamat Ibu"
@@ -350,6 +353,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ibuTelepon"
                 placeholder="Nomor Telepon"
@@ -357,6 +361,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ibuPekerjaan"
                 placeholder="Pekerjaan Ibu"
@@ -364,6 +369,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ibuTanggungan"
                 placeholder="Jumlah Tanggungan"
@@ -371,6 +377,7 @@ export default function PageFormOrangTua() {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="ibupenghasilan"
                 placeholder="Penghasilan Ibu"
@@ -384,18 +391,25 @@ export default function PageFormOrangTua() {
           {/* Wali */}
           <section className="bg-white rounded-xl shadow-sm border overflow-hidden">
             <h2 className="bg-[#1E3A8A] text-white text-base sm:text-lg font-semibold px-6 py-3">
-              Informasi Wali 
+              Informasi Wali
             </h2>
             {/* 🧾 Catatan */}
-        <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-b-lg p-4 mb-6 text-sm sm:text-base leading-relaxed">
-          <p className="font-semibold mb-2">Catatan:</p>
-          <p>
-            Bagian ini <span className="font-semibold">diisi oleh Orang Tua atau Wali Siswa</span>.  
-            Apabila siswa tidak memiliki wali, silakan isi kolom terkait dengan tanda “-” (strip).
-            Untuk kolom yang memerlukan isian angka seperti penghasilan atau tanggungan, 
-            silakan isi dengan “0” (nol) jika data tidak tersedia. Pastikan seluruh kolom terisi agar proses pendaftaran dapat berjalan dengan lancar dan sistem dapat menyimpan data dengan benar.
-          </p>
-        </div>
+            <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-b-lg p-4 mb-6 text-sm sm:text-base leading-relaxed">
+              <p className="font-semibold mb-2">Catatan:</p>
+              <p>
+                Bagian ini{" "}
+                <span className="font-semibold">
+                  diisi oleh Orang Tua atau Wali Murid
+                </span>
+                . Bagian ini diisi oleh Orang Tua atau Wali Murid. Apabila murid
+                tidak memiliki wali, silakan isi kolom terkait dengan tanda “-”
+                (strip). Untuk kolom yang memerlukan isian angka seperti
+                penghasilan atau jumlah tanggungan, isi dengan “0” (nol) jika
+                data tidak tersedia. Pastikan seluruh kolom terisi agar proses
+                pendaftaran dapat berjalan dengan lancar dan sistem dapat
+                menyimpan data dengan benar.
+              </p>
+            </div>
             <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 "waliNama",

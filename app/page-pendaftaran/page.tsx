@@ -6,8 +6,15 @@ import Swal from "sweetalert2";
 import "animate.css";
 import { ChevronDown } from "lucide-react";
 
+
 const PageFormPribadi: React.FC = () => {
   const router = useRouter();
+
+  // =======================
+  // 🔵 GLOBAL STATE
+  // =======================
+  const [loading, setLoading] = useState(true);
+  const [canEdit, setCanEdit] = useState(true);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -36,18 +43,37 @@ const PageFormPribadi: React.FC = () => {
     livingWithCustom: "",
   });
 
-  // ✅ State Wilayah Indonesia
-  const [provinces, setProvinces] = useState<any[]>([]);
-  const [cities, setCities] = useState<any[]>([]);
-  const [districts, setDistricts] = useState<any[]>([]);
-  const [villages, setVillages] = useState<any[]>([]);
-
-  // ✅ Fetch provinsi saat pertama kali render
-  useEffect(() => {
-    fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
-      .then((res) => res.json())
-      .then((data) => setProvinces(data));
-  }, []);
+  // =======================
+  // 🔵 FORM → BACKEND MAP
+  // =======================
+  const mapToBackendPersonal = (form: any) => ({
+    namaLengkap: form.fullName,
+    nisn: form.nisn,
+    nik: form.nik,
+    tempatLahir: form.birthPlace,
+    tanggalLahir: form.birthDate,
+    province: form.province,
+    city: form.city,
+    district: form.district,
+    village: form.village,
+    alamatDetail: form.addressDetail,
+    rt: form.rt,
+    rw: form.rw,
+    kodePos: form.postalCode,
+    sekolahAsal: form.schoolOrigin,
+    tahunLulus: form.graduationYear,
+    npsn: form.npsn,
+    anakKe: form.childOrder,
+    kondisiOrtu: form.parentStatus,
+    statusKeluarga: form.familyStatus,
+    bantuanSosial: form.socialAid,
+    tinggalDengan:
+      form.livingWith === "lainnya"
+        ? form.livingWithCustom
+        : form.livingWith,
+    nomorHp: form.phone,
+    sosialMedia: form.socialMedia,
+  });
 
   const numericFields = [
     "nisn",
@@ -59,21 +85,84 @@ const PageFormPribadi: React.FC = () => {
     "postalCode",
   ];
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >
-  ) => {
+  // =======================
+  // 🔵 LOAD DATA PERTAMA KALI
+  // =======================
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+
+      try {
+        const me = await getMyRegistration();
+
+        if (!me.hasRegistration) {
+          const newReg = await createRegistration();
+          localStorage.setItem("regId", newReg.id);
+          setCanEdit(true);
+          setLoading(false);
+          return;
+        }
+
+        localStorage.setItem("regId", me.id);
+        setCanEdit(me.canEdit ?? true);
+
+        if (me.formData?.personal) {
+          const p = me.formData.personal;
+
+          setFormData({
+            fullName: p.namaLengkap || "",
+            nisn: p.nisn || "",
+            nik: p.nik || "",
+            birthPlace: p.tempatLahir || "",
+            birthDate: p.tanggalLahir?.split("T")[0] || "",
+            province: p.province || "",
+            city: p.city || "",
+            district: p.district || "",
+            village: p.village || "",
+            addressDetail: p.alamatDetail || "",
+            rt: p.rt || "",
+            rw: p.rw || "",
+            postalCode: p.kodePos || "",
+            schoolOrigin: p.sekolahAsal || "",
+            graduationYear: p.tahunLulus || "",
+            npsn: p.npsn || "",
+            childOrder: p.anakKe || "",
+            parentStatus: p.kondisiOrtu || "",
+            familyStatus: p.statusKeluarga || "",
+            socialAid: p.bantuanSosial || "",
+            livingWith: p.tinggalDengan || "",
+            phone: p.nomorHp || "",
+            socialMedia: p.sosialMedia || "",
+            livingWithCustom: "",
+          });
+        }
+      } catch (err) {
+        console.log("Gagal load registration", err);
+      }
+
+      setLoading(false);
+    }
+
+    load();
+  }, []);
+
+  // =======================
+  // 🔵 HANDLE INPUT
+  // =======================
+  const handleChange = (e: any) => {
+    if (!canEdit) return;
+
     const { name, value } = e.target;
-    const newValue = numericFields.includes(name)
-      ? value.replace(/\D/g, "")
-      : value;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: newValue,
-    }));
+
+    const newValue =
+      numericFields.includes(name) ? value.replace(/\D/g, "") : value;
+
+    setFormData((prev) => ({ ...prev, [name]: newValue }));
   };
 
+  // =======================
+  // 🔵 VALIDASI
+  // =======================
   const validateForm = () => {
     const emptyFields: string[] = [];
     const fieldLabels: Record<string, string> = {
@@ -99,6 +188,8 @@ const PageFormPribadi: React.FC = () => {
       socialMedia: "Media Sosial",
       livingWithCustom: "Tinggal Bersama (Lainnya)",
       addressDetail: "Alamat Rumah (Detail)",
+      rt: "RT",
+      rw: "RW",
     };
 
     for (const [key, value] of Object.entries(formData)) {
@@ -111,62 +202,65 @@ const PageFormPribadi: React.FC = () => {
     return emptyFields;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // =======================
+  // 🔵 SUBMIT FORM
+  // =======================
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const emptyFields = validateForm();
 
-    if (emptyFields.length > 0) {
+    if (!canEdit) return;
+
+    const empty = validateForm();
+    if (empty.length > 0) {
       Swal.fire({
         icon: "warning",
-        title: "Kolom Belum Diisi!",
-        html: `
-          <p class="mb-2">Lengkapi dulu kolom berikut:</p>
-          <ul style="text-align:left; display:inline-block;">
-            ${emptyFields.map((f) => `<li>• ${f}</li>`).join("")}
-          </ul>
-        `,
-        confirmButtonText: "Oke, isi sekarang",
-        confirmButtonColor: "#1E3A8A",
+        title: "Form belum lengkap",
+        text: "Masih ada kolom yang wajib diisi.",
       });
       return;
     }
 
-    Swal.fire({
-      icon: "success",
-      title: "Data Lengkap!",
-      text: "Yuk lanjut ke langkah berikutnya!",
-      confirmButtonText: "Lanjutkan",
-      confirmButtonColor: "#1E3A8A",
-    }).then(() => router.push("/page-form/page-prestasi"));
+    try {
+      const regId = Number(localStorage.getItem("regId"));
+
+      await autosaveRegistration(regId, {
+        personal: mapToBackendPersonal(formData),
+      });
+
+      Swal.fire({
+        icon: "success",
+        title: "Tersimpan!",
+        text: "Data berhasil disimpan.",
+        confirmButtonColor: "#1E3A8A",
+      }).then(() => router.push("/page-pendaftaran/page-prestasi"));
+    } catch (err: any) {
+      Swal.fire({
+        icon: "error",
+        title: "Gagal!",
+        text: err.response?.data?.error || "Terjadi kesalahan.",
+      });
+    }
   };
 
+  // =======================
+  // 🔵 INPUT STYLE
+  // =======================
   const inputClass =
-    "w-full border border-gray-300 rounded-full px-4 py-3 text-sm sm:text-base focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none bg-white placeholder:text-gray-500";
+    "w-full border border-gray-300 rounded-full px-4 py-3 text-sm bg-white " +
+    "focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none placeholder:text-gray-500";
 
-  const SelectWithIcon = ({
-    name,
-    value,
-    onChange,
-    options,
-    placeholder,
-    className = "",
-  }: {
-    name: string;
-    value: string;
-    onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-    options: { value: string; label: string }[];
-    placeholder: string;
-    className?: string;
-  }) => (
+    
+  const SelectWithIcon = ({ name, value, onChange, options, placeholder, className = "" }: any) => (
     <div className={`relative w-full ${className}`}>
       <select
         name={name}
         value={value}
         onChange={onChange}
-        className="appearance-none w-full border border-gray-300 rounded-full px-4 py-3 pr-10 text-sm sm:text-base focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none bg-white"
+        disabled={!canEdit}
+        className="appearance-none w-full border border-gray-300 rounded-full px-4 py-3 pr-10 text-sm bg-white focus:ring-2 focus:ring-[#1E3A8A]"
       >
         <option value="">{placeholder}</option>
-        {options.map((opt) => (
+        {options.map((opt: any) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}
           </option>
@@ -179,9 +273,14 @@ const PageFormPribadi: React.FC = () => {
     </div>
   );
 
+  // =======================
+  // 🔵 LOADING UI
+  // =======================
+  if (loading) return <p className="text-center py-10">Loading...</p>;
+
   return (
     <>
-      {/* 🔵 HEADER */}
+      {/* HEADER */}
       <header className="relative h-64 md:h-72 overflow-hidden">
         <img
           src="/bck.png"
@@ -190,14 +289,20 @@ const PageFormPribadi: React.FC = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#1E3A8A]/70 via-[#1E3A8A]/10 to-white"></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-          <h1 className="text-[#EAF0FF] text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
+          <h1 className="text-[#EAF0FF] text-3xl sm:text-4xl md:text-5xl font-extrabold">
             Formulir Pendaftaran Calon Murid
           </h1>
-          <p className="mt-3 text-[#949494] text-base sm:text- md:text-xl font-medium opacity-95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)]">
+          <p className="mt-3 text-[#949494] text-base md:text-xl">
             Data Pribadi
           </p>
         </div>
       </header>
+
+        {!canEdit && (
+          <p className="bg-yellow-100 text-yellow-800 p-3 rounded-lg mb-4 text-center">
+            🔒 Form ini terkunci karena sudah disubmit & belum di-reject oleh admin.
+          </p>
+        )}
 
       {/* 🧾 FORM */}
       <div className="w-full max-w-6xl mx-auto bg-gray-50 rounded-2xl p-4 sm:p-6 md:p-10 shadow-md animate__animated animate__fadeIn animate__slow">
@@ -245,6 +350,7 @@ const PageFormPribadi: React.FC = () => {
             <h2 className="bg-[#1E3A8A] text-white text-base sm:text-lg font-semibold px-6 py-3">
               Data Pribadi
             </h2>
+
             <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <input
                 name="fullName"
@@ -253,6 +359,7 @@ const PageFormPribadi: React.FC = () => {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 name="nisn"
                 placeholder="NISN"
@@ -260,6 +367,8 @@ const PageFormPribadi: React.FC = () => {
                 onChange={handleChange}
                 className={inputClass}
               />
+
+              {/* NIK — Tetap full width di HP & full width di PC */}
               <input
                 name="nik"
                 placeholder="NIK"
@@ -267,6 +376,7 @@ const PageFormPribadi: React.FC = () => {
                 onChange={handleChange}
                 className={`${inputClass} md:col-span-2`}
               />
+
               <input
                 name="birthPlace"
                 placeholder="Tempat Lahir"
@@ -274,6 +384,7 @@ const PageFormPribadi: React.FC = () => {
                 onChange={handleChange}
                 className={inputClass}
               />
+
               <input
                 type="date"
                 name="birthDate"
@@ -396,7 +507,7 @@ const PageFormPribadi: React.FC = () => {
                 <p className="text-gray-500 text-xs mt-2 ml-2">
                   🔍 Belum tahu NPSN sekolah kamu? Cek di{" "}
                   <a
-                    href="https://referensi.data.kemdikbud.go.id"
+                    href="https://referensi.data.kemendikdasmen.go.id/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[#1E3A8A] font-medium hover:underline"
@@ -405,7 +516,7 @@ const PageFormPribadi: React.FC = () => {
                   </a>
                 </p>
                 <ul className="text-gray-500 text-xs mt-1 ml-6 list-decimal">
-                  <li>Buka link di atas (situs resmi Kemendikbud).</li>
+                  <li>Buka link di atas (situs resmi kemendikdasmen).</li>
                   <li>
                     {" "}
                     Pilih menu <strong>“Referensi → Sekolah”</strong>.{" "}
@@ -478,9 +589,10 @@ const PageFormPribadi: React.FC = () => {
                   onBlur={() => {
                     // Balik ke dropdown kalau dikosongin
                     if (formData.livingWithCustom.trim() === "") {
-                      handleChange({
-                        target: { name: "livingWith", value: "" },
-                      });
+                      setFormData((prev) => ({
+                        ...prev,
+                        livingWith: "",
+                      }));
                     }
                   }}
                   className={`${inputClass} md:col-span-2 bg-blue-50 border-blue-300 animate-fadeIn`}
@@ -494,9 +606,10 @@ const PageFormPribadi: React.FC = () => {
                     handleChange(e);
                     if (e.target.value === "lainnya") {
                       // Kosongin input custom saat pilih lainnya
-                      handleChange({
-                        target: { name: "livingWithCustom", value: "" },
-                      });
+                      setFormData((prev) => ({
+                        ...prev,
+                        livingWithCustom: "",
+                      }));
                     }
                   }}
                   placeholder="Tinggal Bersama"

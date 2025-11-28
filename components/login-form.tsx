@@ -2,131 +2,144 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { api } from "@/lib/axios"; // ✔ pakai api yang benar
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
-    const userEmail = email.trim();
-    const userPass = password.trim();
+    try {
+      const res = await api.post("/auth/login", {
+        email,
+        password,
+      });
 
-    if (userEmail === "admin@gmail.com" && userPass === "admin") {
-      localStorage.setItem("admin_logged_in", "true");
-      localStorage.setItem("admin_username", "admin");
+      // backend return:
+      // { message, accessToken, user }
+      const { accessToken } = res.data;
+
+      // simpan token
+      localStorage.setItem("token", accessToken);
+
       router.push("/dashboard");
-    } else if (userEmail === "peserta@gmail.com" && userPass === "12345") {
-      localStorage.setItem("admin_logged_in", "true");
-      localStorage.setItem("admin_username", "peserta");
-      router.push("/dashboard");
-    } else {
-      alert("Email atau kata sandi salah!");
+    } catch (err: any) {
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Tidak dapat terhubung ke server.";
+
+      setError(msg);
     }
   };
 
   return (
-    <form onSubmit={handleLogin} className="space-y-4">
-      <input
-        type="email"
-        placeholder="Email"
-        className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#1d2b6f] outline-none"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
+    <>
+      {/* POPUP ERROR */}
+      {error && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/40">
+          <div className="bg-white px-6 py-5 rounded-xl shadow-xl w-[85%] max-w-sm animate-fade-in">
+            <p className="text-red-600 font-semibold text-center mb-4">
+              {error}
+            </p>
 
-      <div className="relative">
+            <button
+              onClick={() => setError("")}
+              className="w-full bg-[#1d2b6f] text-white py-2 rounded-lg font-semibold hover:bg-[#16215a]"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleLogin} className="space-y-4">
         <input
-          type={showPassword ? "text" : "password"}
-          placeholder="Kata Sandi"
-          className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#1d2b6f] outline-none pr-12"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          type="email"
+          placeholder="Email"
+          className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#1d2b6f] outline-none"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
-          aria-label="Kata Sandi"
         />
 
-        <button
-          type="button"
-          onClick={() => setShowPassword((s) => !s)}
-          className="absolute inset-y-0 right-2 flex items-center px-2"
-          aria-pressed={showPassword}
-          aria-label={showPassword ? "Sembunyikan kata sandi" : "Perlihatkan kata sandi"}
-          title={showPassword ? "Sembunyikan kata sandi" : "Perlihatkan kata sandi"}
-        >
-          {showPassword ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              aria-hidden
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 3l18 18M10.94 10.94a3 3 0 104.12 4.12M9.88 5.17A11.96 11.96 0 0121 12c-1.03 2.07-2.65 3.86-4.54 5.09M3.6 7.53A11.9 11.9 0 003 12c1.03 2.07 2.65 3.86 4.54 5.09"
-              />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              aria-hidden
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-              />
-            </svg>
-          )}
-        </button>
-      </div>
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Kata Sandi"
+            className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#1d2b6f] outline-none pr-12"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-      {/* Tombol Reset Password di kiri */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => router.push("/kirim-password")}
-          className="font-semibold text-[#1d2b6f] hover:underline"
-        >
-          Lupa kata sandi?
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => setShowPassword((s) => !s)}
+            className="absolute inset-y-0 right-3 flex items-center"
+          >
+            {showPassword ? (
+              // eye-off icon
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-5 h-5 text-gray-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path d="M3 3l18 18" />
+                <path d="M10.477 10.49A3 3 0 0113.5 13.5" />
+              </svg>
+            ) : (
+              // eye icon
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-5 h-5 text-gray-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 5c4 0 8 2.8 9.5 7-1.5 4.2-5.5 7-9.5 7s-8-2.8-9.5-7c1.5-4.2 5.5-7 9.5-7z" />
+              </svg>
+            )}
+          </button>
+        </div>
 
-      <button
-        type="submit"
-        className="w-full bg-[#1d2b6f] text-white py-3 rounded-md hover:bg-[#16215a] transition font-semibold"
-      >
-        Masuk
-      </button>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => router.push("/kirim-password")}
+            className="font-semibold text-[#1d2b6f] hover:underline"
+          >
+            Lupa kata sandi?
+          </button>
+        </div>
 
-      <p className="text-center text-sm text-gray-600 mt-2">
-        Belum Punya Akun?{" "}
         <button
-          type="button"
-          onClick={() => router.push("/register-form")}
-          className="font-semibold text-[#1d2b6f] hover:underline"
+          type="submit"
+          className="w-full bg-[#1d2b6f] text-white py-3 rounded-md hover:bg-[#16215a] transition font-semibold"
         >
-          Daftar Disini.
+          Masuk
         </button>
-      </p>
-    </form>
+
+        <p className="text-center text-sm text-gray-600 mt-2">
+          Belum Punya Akun?{" "}
+          <button
+            type="button"
+            onClick={() => router.push("/register-form")}
+            className="font-semibold text-[#1d2b6f] hover:underline"
+          >
+            Daftar Disini.
+          </button>
+        </p>
+      </form>
+    </>
   );
 }

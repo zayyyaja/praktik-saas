@@ -3,59 +3,56 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import api from "@/lib/axios";
 
 export default function SendPassword() {
   const [email, setEmail] = useState("");
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
 
-    if (!email.trim()) {
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  if (!email.trim()) {
+    Swal.fire({
+      icon: "warning",
+      title: "Email Tidak Boleh Kosong!",
+      text: "Silahkan masukkan email anda.",
+    });
+    return;
+  }
+
+  try {
+    const res = await api.post("/auth/forgot", { 
+  email: email.trim().toLowerCase() 
+});
+
+
+    Swal.fire({
+      icon: "success",
+      title: "Berhasil!",
+      text: res.data.message || "Link reset kata sandi telah dikirim!",
+      confirmButtonText: "Kembali ke Login",
+    }).then(() => {
+      router.push("/");
+    });
+
+  } catch (err: any) {
+    if (err.response) {
       Swal.fire({
-        icon: "warning",
-        title: "Email Tidak Boleh Kosong!",
-        text: "Silahkan masukkan email anda.",
+        icon: "error",
+        title: "Gagal!",
+        text: err.response.data.message || "Email tidak ditemukan!",
       });
-      return;
-    }
-
-    try {
-      const res = await fetch("https://yourbackend.com/api/auth/forgot-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      if (!res.ok) {
-        Swal.fire({
-          icon: "error",
-          title: "Email Tidak Ditemukan",
-          text: "Pastikan email sudah terdaftar!",
-        });
-        return;
-      }
-
-      Swal.fire({
-        icon: "success",
-        title: "Berhasil!",
-        text: "Link reset kata sandi telah dikirim ke email Anda!",
-        confirmButtonText: "Kembali ke Login",
-      }).then(() => {
-        router.push("/");
-      });
-    } catch (error) {
-      console.error(error);
+    } else {
       Swal.fire({
         icon: "error",
         title: "Terjadi Kesalahan",
         text: "Silahkan coba lagi nanti!",
       });
     }
-  };
-
+  }
+};
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <input

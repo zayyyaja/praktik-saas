@@ -9,11 +9,8 @@ export default function DashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem("admin_logged_in");
-    if (isLoggedIn !== "true") {
-      router.push("/");
-      return;
-    }
+   
+    
     setIsLoading(false);
   }, [router]);
 

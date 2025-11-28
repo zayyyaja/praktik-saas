@@ -1,90 +1,100 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
+import api from "@/lib/axios";
 
 export default function ResetPassword() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const token = searchParams.get("token");
+  const id = searchParams.get("id");
+
   const [formData, setFormData] = useState({
     newPassword: "",
     confirmPassword: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
 
-  const handleReset = (e: React.FormEvent) => {
+    const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const { newPassword, confirmPassword } = formData;
 
+    // 1. Validasi password kosong
     if (!newPassword || !confirmPassword) {
       Swal.fire({
         icon: "warning",
         title: "Oops!",
         text: "Silakan isi semua field terlebih dahulu.",
-        confirmButtonColor: "#1d2b6f",
       });
       return;
     }
 
+    // 2. Validasi password tidak sama
     if (newPassword !== confirmPassword) {
       Swal.fire({
         icon: "error",
         title: "Gagal!",
         text: "Kata sandi dan konfirmasi tidak cocok.",
-        confirmButtonColor: "#1d2b6f",
       });
       return;
     }
 
-    const resetEmail = localStorage.getItem("reset_email");
-    if (!resetEmail) {
+    // 3. Pastikan token & id ada
+    if (!token || !id) {
       Swal.fire({
         icon: "error",
-        title: "Email Tidak Ditemukan!",
-        text: "Silakan kirim ulang link reset kata sandi.",
-        confirmButtonColor: "#1d2b6f",
-      }).then(() => router.push("/kirim-password"));
+        title: "Link Tidak Valid",
+        text: "Token reset tidak ditemukan atau sudah kadaluarsa.",
+      });
       return;
     }
 
-    const existingUsers = JSON.parse(localStorage.getItem("users") || "[]");
-    const userIndex = existingUsers.findIndex(
-      (user: any) => user.email === resetEmail
-    );
+    try {
+      // 4. Kirim request ke backend Express
+      const res = await api.post("/auth/reset", {
+        id,
+        token,
+        password: newPassword, // backend hanya menerima key "password"
+      });
 
-    if (userIndex === -1) {
+      // 5. Tampilkan sukses & redirect
       Swal.fire({
-        icon: "error",
-        title: "Akun Tidak Ditemukan!",
-        text: "Silakan kirim ulang link reset kata sandi.",
-        confirmButtonColor: "#1d2b6f",
-      }).then(() => router.push("/kirim-password"));
-      return;
+        icon: "success",
+        title: "Berhasil!",
+        text: "Kata sandi berhasil diubah.",
+        showConfirmButton: false,
+        timer: 1800,
+      }).then(() => {
+        router.push("/"); // kembali ke login
+      });
+
+    } catch (err: any) {
+      if (err.response) {
+        Swal.fire({
+          icon: "error",
+          title: "Gagal!",
+          text: err.response.data.message || "Token tidak valid atau sudah kadaluarsa.",
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Terjadi Kesalahan",
+          text: "Gagal menghubungi server. Coba lagi nanti.",
+        });
+      }
     }
-
-    // Update password user di localStorage
-    existingUsers[userIndex].password = newPassword.trim();
-    localStorage.setItem("users", JSON.stringify(existingUsers));
-    localStorage.removeItem("reset_email");
-
-    // Pop-up sukses + redirect otomatis ke login
-    Swal.fire({
-      icon: "success",
-      title: "Berhasil!",
-      text: "Kata sandi berhasil diubah. Anda akan diarahkan ke halaman login.",
-      showConfirmButton: false,
-      timer: 2000,
-    }).then(() => {
-      router.push("/");
-    });
   };
+
 
   return (
     <form onSubmit={handleReset} className="space-y-4 w-full max-w-sm">
