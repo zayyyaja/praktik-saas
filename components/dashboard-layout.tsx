@@ -16,6 +16,8 @@ import { SMKLogo } from "@/components/smk-logo";
 import PageBantuan from "@/components/page-bantuan";
 import PagePengumuman from "@/components/page-pengumuman";
 import PagePendaftaran from "@/components/page-pendaftaran";
+import { getToken } from "@/lib/auth";
+import { clearToken } from "@/lib/auth";
 
 type NotificationItem = {
   id: string | number;
@@ -72,25 +74,19 @@ export function DashboardLayout() {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const router = useRouter();
 
-  // ========= FIX HERE =========
-  const [showModal, setShowModal] = useState(false);
-  const [ready, setReady] = useState(false);
+// ========= FIX HERE =========
+const [showModal, setShowModal] = useState(false);
+const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    const token = localStorage.getItem("spmb_token");
+useEffect(() => {
+  const alreadySeen = localStorage.getItem("spmb_modal_seen");
 
-    if (!token) {
-      window.location.href = "/";
-      return;
-    }
+  if (!alreadySeen) {
+    setShowModal(true); // munculkan popup otomatis
+    localStorage.setItem("spmb_modal_seen", "true");
+  }
+}, []);
 
-    // halaman sudah siap → tampilkan dashboard
-    setReady(true);
-
-    // modal muncul setelah page siap
-    setShowModal(true);
-  }, []);
-  // ========= END FIX =========
 
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -104,17 +100,20 @@ export function DashboardLayout() {
 
   const NOTIF_ENDPOINT = "https://api.smkbazma.sch.id/notifikasi";
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refresh");
-    document.cookie = "token=; path=/; max-age=0";
-    localStorage.removeItem("admin_logged_in");
-    localStorage.removeItem("admin_username");
+const handleLogout = () => {
+  localStorage.removeItem("spmb_token");
+  localStorage.removeItem("refresh");
 
-    window.location.href = "/";
-  };
+  // reset popup supaya login berikutnya muncul lagi
+  localStorage.removeItem("spmb_modal_seen");
 
-  const menuItems = [
+  document.cookie = "spmb_token=; path=/; max-age=0";
+
+  router.replace("/");
+};
+
+
+const menuItems = [
     { id: "dashboard", name: "Home", icon: Home },
     { id: "pendaftaran", name: "Pendaftaran", icon: FileText },
     { id: "pengumuman", name: "Pengumuman", icon: Megaphone },
@@ -341,10 +340,7 @@ export function DashboardLayout() {
     });
   }, [isSidebarOpen]);
 
-  // ========= DON'T RENDER DASHBOARD BEFORE READY =========
-  if (!ready) return null;
-  // =======================================================
-
+  
   return (
     <div className="dashboard-container min-h-screen bg-gray-50 flex">
       {/* ================= SIDEBAR DESKTOP ================= */}

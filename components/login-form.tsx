@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/axios"; // ✔ pakai api yang benar
-
+import { api } from "@/lib/api";
+import { setToken } from "@/lib/auth";
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,14 +21,22 @@ export default function LoginForm() {
         password,
       });
 
-      // backend return:
-      // { message, accessToken, user }
-      const { accessToken } = res.data;
+      // BACKEND KAMU RETURN:
+      // { message, token, user }
+      const { token } = res.data;
 
-      // simpan token
-      localStorage.setItem("token", accessToken);
+      if (!token) {
+        setError("Token tidak ditemukan dalam respons server.");
+        return;
+      }
 
-      router.push("/dashboard");
+    localStorage.setItem("spmb_token", token);
+
+// SET COOKIE biar middleware bisa baca
+document.cookie = `spmb_token=${token}; path=/; max-age=86400; SameSite=Lax`;
+  
+router.push("/dashboard");
+
     } catch (err: any) {
       const msg =
         err.response?.data?.message ||
@@ -85,7 +93,6 @@ export default function LoginForm() {
             className="absolute inset-y-0 right-3 flex items-center"
           >
             {showPassword ? (
-              // eye-off icon
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-5 h-5 text-gray-600"
@@ -94,10 +101,8 @@ export default function LoginForm() {
                 stroke="currentColor"
               >
                 <path d="M3 3l18 18" />
-                <path d="M10.477 10.49A3 3 0 0113.5 13.5" />
               </svg>
             ) : (
-              // eye icon
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-5 h-5 text-gray-600"

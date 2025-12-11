@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { gsap } from "gsap";
-import { api } from "@/lib/axios"; // <- perbaiki import
+import { api } from "@/lib/api";// ← PERBAIKAN PALING PENTING
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -62,9 +62,8 @@ export default function RegisterForm() {
     }
 
     try {
-      // BACKEND EXPECTS: email, name, password
       const res = await api.post("/auth/register", {
-        name: formData.fullName,   // ← perbaikan paling penting
+        name: formData.fullName, // ← Backend expects "name"
         email: formData.email,
         password: formData.password,
       });

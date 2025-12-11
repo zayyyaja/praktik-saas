@@ -1,137 +1,84 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Swal from "sweetalert2";
-import api from "@/lib/axios";
+import { api } from "@/lib/api";
 
-export default function ResetPassword() {
+export default function ResetPasswordPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const params = useSearchParams();
 
-  const token = searchParams.get("token");
-  const id = searchParams.get("id");
+  const token = params.get("token");
 
-  const [formData, setFormData] = useState({
-    newPassword: "",
-    confirmPassword: "",
-  });
+  const [newPassword, setNewPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [message, setMessage] = useState("");
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-    const handleReset = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const { newPassword, confirmPassword } = formData;
-
-    // 1. Validasi password kosong
-    if (!newPassword || !confirmPassword) {
-      Swal.fire({
-        icon: "warning",
-        title: "Oops!",
-        text: "Silakan isi semua field terlebih dahulu.",
-      });
-      return;
-    }
-
-    // 2. Validasi password tidak sama
-    if (newPassword !== confirmPassword) {
-      Swal.fire({
-        icon: "error",
-        title: "Gagal!",
-        text: "Kata sandi dan konfirmasi tidak cocok.",
-      });
-      return;
-    }
-
-    // 3. Pastikan token & id ada
-    if (!token || !id) {
-      Swal.fire({
-        icon: "error",
-        title: "Link Tidak Valid",
-        text: "Token reset tidak ditemukan atau sudah kadaluarsa.",
-      });
+    if (newPassword !== confirm) {
+      setMessage("Password tidak sama.");
       return;
     }
 
     try {
-      // 4. Kirim request ke backend Express
-      const res = await api.post("/auth/reset", {
-        id,
+      const res = await api.post(`/auth/reset-password`, {
         token,
-        password: newPassword, // backend hanya menerima key "password"
+        newPassword,
       });
 
-      // 5. Tampilkan sukses & redirect
-      Swal.fire({
-        icon: "success",
-        title: "Berhasil!",
-        text: "Kata sandi berhasil diubah.",
-        showConfirmButton: false,
-        timer: 1800,
-      }).then(() => {
-        router.push("/"); // kembali ke login
-      });
-
+      setMessage("Password berhasil direset. Silakan login.");
+      setTimeout(() => router.push("/"), 1500);
     } catch (err: any) {
-      if (err.response) {
-        Swal.fire({
-          icon: "error",
-          title: "Gagal!",
-          text: err.response.data.message || "Token tidak valid atau sudah kadaluarsa.",
-        });
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Terjadi Kesalahan",
-          text: "Gagal menghubungi server. Coba lagi nanti.",
-        });
-      }
+      setMessage(
+        err.response?.data?.message || "Gagal mereset password."
+      );
     }
   };
 
-
   return (
-    <form onSubmit={handleReset} className="space-y-4 w-full max-w-sm">
-      <input
-        type="password"
-        name="newPassword"
-        placeholder="Kata Sandi Baru"
-        className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#1d2b6f] outline-none"
-        value={formData.newPassword}
-        onChange={handleChange}
-        required
-      />
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[#1d2b6f]">
+      <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-md">
 
-      <input
-        type="password"
-        name="confirmPassword"
-        placeholder="Konfirmasi Kata Sandi"
-        className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#1d2b6f] outline-none"
-        value={formData.confirmPassword}
-        onChange={handleChange}
-        required
-      />
+        <h2 className="text-xl font-semibold text-[#1d2b6f] text-center mb-4">
+          Reset Password
+        </h2>
 
-      <button
-        type="submit"
-        className="w-full bg-[#1d2b6f] text-white py-3 rounded-md hover:bg-[#16215a] transition font-semibold"
-      >
-        Ubah Kata Sandi
-      </button>
+        {message && (
+          <div className="p-3 text-sm text-center bg-blue-100 text-blue-700 rounded mb-3">
+            {message}
+          </div>
+        )}
 
-      <button
-        type="button"
-        onClick={() => router.push("/")}
-        className="w-full text-[#1d2b6f] font-semibold hover:underline"
-      >
-        Kembali ke Login
-      </button>
-    </form>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="password"
+            placeholder="Password Baru"
+            className="w-full p-3 border rounded-lg"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Konfirmasi Password"
+            className="w-full p-3 border rounded-lg"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+
+          <button
+            type="submit"
+            className="w-full bg-[#1d2b6f] text-white py-3 rounded-lg hover:bg-[#16225a]"
+          >
+            Reset Password
+          </button>
+        </form>
+
+      </div>
+    </div>
   );
 }

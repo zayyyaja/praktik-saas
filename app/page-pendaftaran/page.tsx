@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import "animate.css";
 import { ChevronDown } from "lucide-react";
+import {
+  getMyRegistration,
+  createRegistration,
+  autosaveRegistration,
+} from "@/lib/registrations";
 
 
 const PageFormPribadi: React.FC = () => {

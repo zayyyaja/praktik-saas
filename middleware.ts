@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(req: NextRequest) {
-  const token = req.cookies.get("token")?.value || req.headers.get("authorization") || null;
+  const token = req.cookies.get("spmb_token")?.value;
+  const { pathname } = req.nextUrl;
 
-  const isAuthenticated = token !== null;
+  const isAuthenticated = Boolean(token);
 
-  // Protected routes
   const protectedPaths = [
     "/dashboard",
     "/formulir",
@@ -15,20 +15,18 @@ export function middleware(req: NextRequest) {
     "/pengumuman",
   ];
 
-  const { pathname } = req.nextUrl;
+  const isProtected = protectedPaths.some((path) =>
+    pathname.startsWith(path)
+  );
 
-  // Jika akses protected page tanpa token → redirect ke login (/)
-  if (protectedPaths.some((path) => pathname.startsWith(path))) {
-    if (!isAuthenticated) {
-      const loginUrl = new URL("/", req.url);
-      return NextResponse.redirect(loginUrl);
-    }
+  // Belum login → guard dashboard pages
+  if (isProtected && !isAuthenticated) {
+    return NextResponse.redirect(new URL("/", req.url));
   }
 
-  // Jika sudah login tapi buka halaman login `/` → redirect ke dashboard
+  // Sudah login → cegah balik ke login page
   if (pathname === "/" && isAuthenticated) {
-    const dashboardUrl = new URL("/dashboard", req.url);
-    return NextResponse.redirect(dashboardUrl);
+    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   return NextResponse.next();
@@ -36,9 +34,9 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",                // halaman login
-    "/dashboard/:path*",  
-    "/formulir/:path*",  
+    "/",
+    "/dashboard/:path*",
+    "/formulir/:path*",
     "/data-diri/:path*",
     "/upload-berkas/:path*",
     "/pengumuman/:path*",

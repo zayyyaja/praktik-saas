@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-
+import { api } from "@/lib/api";
 
 export function useAuth() {
   const router = useRouter();
@@ -12,41 +12,24 @@ export function useAuth() {
     setLoading(true);
     try {
       const res = await api.post("/auth/login", { email, password });
-      const token = res.data.token;
 
-      localStorage.getItem("spmb_token")
+      const token = res.data.token; // backend kamu pakai `token`
+      if (!token) return { ok: false, error: "Token tidak ditemukan!" };
+
+      localStorage.setItem("spmb_token", token);
+
       router.push("/dashboard");
-
       return { ok: true };
     } catch (err: any) {
+      console.log("Login Error:", err);
       return {
         ok: false,
-        error: err.response?.data?.error || "Login gagal",
+        error: err.response?.data?.message || "Login gagal",
       };
     } finally {
       setLoading(false);
     }
   }
 
-  async function register(payload: { email: string; name: string; password: string }) {
-    setLoading(true);
-    try {
-      await api.post("/auth/register", payload);
-      return { ok: true };
-    } catch (err: any) {
-      return {
-        ok: false,
-        error: err.response?.data || "Registrasi gagal",
-      };
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function logout() {
-    localStorage.removeItem("spmb_token");
-    router.push("/login");
-  }
-
-  return { loading, login, register, logout };
+  return { loading, login };
 }
